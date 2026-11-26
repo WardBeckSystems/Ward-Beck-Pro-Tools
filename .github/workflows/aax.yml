@@ -52,7 +52,7 @@ jobs:
             cargo build --release --features ${{ matrix.module }}
             echo "RUST_LIB=$(cygpath -m $PWD/target/release/wbs_aax.lib)" >> $GITHUB_ENV
             # the system libraries the Rust library needs, exactly as rustc lists them
-            libs=$(cargo rustc --release --features ${{ matrix.module }} --lib --crate-type staticlib -- --print native-static-libs 2>&1 | grep -o 'native-static-libs: .*' | sed 's/native-static-libs: //' | tail -1)
+            libs=$(cargo rustc --color never --release --features ${{ matrix.module }} --lib --crate-type staticlib -- --print native-static-libs 2>&1 | grep -o 'native-static-libs: .*' | sed 's/native-static-libs: //' | sed 's/\x1b\[[0-9;]*m//g' | tr -d '\r' | tail -1)
             echo "native: $libs"
             echo "RUST_NATIVE_LIBS=$libs" >> $GITHUB_ENV
           fi
