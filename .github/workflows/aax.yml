@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+# AAX Native builds of every Ward-Beck module plug-in: macOS (universal) and Windows (x64). Private.
+# Push a tag aax-v<version> to publish them as a (private) release, or run it by hand (artifacts only).
+# Not on every push: macOS minutes on a private repo count 10x.
+name: aax
+
+on:
+  push:
+    tags: ['aax-v*']
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: modules to build (JSON list)
+        default: '["m404","m462","m462a","m462b","m464","m466","m467"]'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        module: ${{ fromJSON(inputs.modules || '["m404","m462","m462a","m462b","m464","m466","m467"]') }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: aax/rust
+          key: ${{ matrix.module }}
+      - name: Name
+        run: |
+          up=$(echo ${{ matrix.module }} | tr a-z A-Z)
+          echo "NAME=WBS $up" >> $GITHUB_ENV
+          echo "ZIP=wbs-${{ matrix.module }}-aax-${{ runner.os == 'macOS' && 'macos-universal' || 'windows-x64' }}.zip" >> $GITHUB_ENV
+      - name: Rust library (the module's DSP and parameters)
+        working-directory: aax/rust
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            for t in x86_64-apple-darwin aarch64-apple-darwin; do cargo build --release --features ${{ matrix.module }} --target $t; done
+            lipo -create target/x86_64-apple-darwin/release/libwbs_aax.a target/aarch64-apple-darwin/release/libwbs_aax.a -output libwbs_aax.a
+            echo "RUST_LIB=$PWD/libwbs_aax.a" >> $GITHUB_ENV
+          else
+            cargo build --release --features ${{ matrix.module }}
+            echo "RUST_LIB=$(cygpath -m $PWD/target/release/wbs_aax.lib)" >> $GITHUB_ENV
+          fi
+      - name: AAX plug-in
+        run: |
+          cmake -S aax -B build -DWBS_NAME="$NAME" -DWBS_BUNDLE_ID=ca.ward-beck.aax.${{ matrix.module }} -DRUST_LIB="$RUST_LIB" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+          ls -R build | grep -i aaxplugin | head
+      - name: Zip
+        run: |
+          cd build
+          if [ "$RUNNER_OS" = Windows ]; then 7z a -tzip "../$ZIP" "$NAME.aaxplugin" >/dev/null; else ditto -c -k --keepParent "$NAME.aaxplugin" "../$ZIP"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP }}
+          path: ${{ env.ZIP }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/aax-v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip -R "$GITHUB_REPOSITORY" --title "Ward-Beck AAX $GITHUB_REF_NAME" \
+            --notes "AAX Native, macOS (universal) and Windows (x64). Not signed yet: they load in Pro Tools Developer builds only, until signed with PACE wraptool."

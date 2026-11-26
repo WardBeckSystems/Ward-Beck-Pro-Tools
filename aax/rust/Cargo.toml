@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+# The Rust side of the Ward-Beck AAX plug-ins: one module's DSP and parameters behind a C ABI (src/wbs_aax.h),
+# linked into the C++ AAX wrapper (../src/WbsAAX.cpp). Build one module at a time:
+#   cargo build --release --features m464
+[package]
+name = "wbs-aax"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Ward-Beck"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+m404 = ["dep:wbs-m404"]
+m462 = ["dep:wbs-m462"]
+m462a = ["dep:wbs-m462a"]
+m462b = ["dep:wbs-m462b"]
+m464 = ["dep:wbs-m464"]
+m466 = ["dep:wbs-m466"]
+m467 = ["dep:wbs-m467"]
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+wbs-m404 = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M404", optional = true }
+wbs-m462 = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M462", optional = true }
+wbs-m462a = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M462A", optional = true }
+wbs-m462b = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M462B", optional = true }
+wbs-m464 = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M464", optional = true }
+wbs-m466 = { git = "https://github.com/WardBeckSystems/MODULES.DYNAMICS.M466", optional = true }
+wbs-m467 = { git = "https://github.com/WardBeckSystems/MODULES.DYNAMICS.M467", optional = true }
+
+[profile.release]
+lto = "thin"
+panic = "abort"
