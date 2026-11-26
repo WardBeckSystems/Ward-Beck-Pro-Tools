@@ -24,6 +24,11 @@ jobs:
         os: [macos-latest, windows-latest]
         module: ${{ fromJSON(inputs.modules || '["m404","m462","m462a","m462b","m464","m466","m467"]') }}
     runs-on: ${{ matrix.os }}
+    env:
+      PACE_ACCOUNT: ${{ secrets.PACE_ACCOUNT }}
+      PACE_PASSWORD: ${{ secrets.PACE_PASSWORD }}
+      PACE_WCGUID: ${{ secrets.PACE_WCGUID }}
+      PACE_SIGNID: ${{ secrets.PACE_SIGNID }}
     defaults:
       run:
         shell: bash
@@ -62,6 +67,16 @@ jobs:
           cmake -S aax -B build -DWBS_NAME="$NAME" -DWBS_BUNDLE_ID=ca.ward-beck.aax.${{ matrix.module }} -DRUST_LIB="$RUST_LIB" -DRUST_NATIVE_LIBS="$RUST_NATIVE_LIBS" -DCMAKE_BUILD_TYPE=Release
           cmake --build build --config Release
           ls -R build | grep -i aaxplugin | head
+      - name: Sign (PACE, signature only, no copy protection)
+        # Runs once the PACE secrets exist. The wrap configuration (PACE_WCGUID) is a sign-only one: no licence,
+        # no iLok needed by users. wraptool comes with PACE's Eden tools (pace/ in this repo, or installed on the runner).
+        if: env.PACE_ACCOUNT != ''
+        run: |
+          wt=$(command -v wraptool || ls pace/*/wraptool* 2>/dev/null | head -1)
+          [ -n "$wt" ] || { echo "wraptool not found"; exit 1; }
+          b="build/$NAME.aaxplugin"
+          "$wt" sign --verbose --account "$PACE_ACCOUNT" --password "$PACE_PASSWORD" --wcguid "$PACE_WCGUID" \
+            --signid "$PACE_SIGNID" --in "$b" --out "$b"
       - name: Zip
         run: |
           cd build

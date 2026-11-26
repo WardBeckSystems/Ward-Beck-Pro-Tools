@@ -25,8 +25,19 @@ Every module as an AAX Native plug-in, from one wrapper:
 | `aax/CMakeLists.txt` | builds the `.aaxplugin` bundle (macOS universal, Windows x64) with the SDK's AAX library |
 | `.github/workflows/aax.yml` | builds all modules on macOS and Windows; tag `aax-v<version>` → private release. Run by hand with `modules: ["m464"]` to build one. |
 
-Not signed yet: unsigned AAX plug-ins load only in Pro Tools Developer builds. Shipping needs PACE signing (wraptool and
-an iLok account from Avid's developer programme) and Avid-registered manufacturer / product ids (now `WBSy` and the module).
+**Free, nothing locked.** The plug-ins are free (`LICENSE-PLUGINS.txt` in Plugin-Core) and carry no copy protection.
+Pro Tools only loads AAX plug-ins that are digitally signed, so the release build signs them with PACE wraptool using
+a **sign-only** wrap configuration: a signature, no licence, nothing for users to activate and no iLok needed by them.
+To switch signing on, add these repository secrets (the workflow signs as soon as `PACE_ACCOUNT` exists):
+
+| Secret | What |
+|---|---|
+| `PACE_ACCOUNT`, `PACE_PASSWORD` | the Ward-Beck PACE developer account (free for AAX developers, through Avid: devauth@avid.com) |
+| `PACE_WCGUID` | the sign-only wrap configuration GUID, made in PACE Central |
+| `PACE_SIGNID` | the code-signing identity: an Apple Developer ID on macOS, a code-signing certificate on Windows |
+
+and wraptool from PACE's Eden tools (in `pace/`, or installed on the runner). Until then the builds are unsigned and
+load only in Pro Tools Developer builds. Avid also assigns the manufacturer id (now `WBSy`).
 
 ## TDM / RTAS
 
