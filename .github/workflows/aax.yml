@@ -51,10 +51,14 @@ jobs:
           else
             cargo build --release --features ${{ matrix.module }}
             echo "RUST_LIB=$(cygpath -m $PWD/target/release/wbs_aax.lib)" >> $GITHUB_ENV
+            # the system libraries the Rust library needs, exactly as rustc lists them
+            libs=$(cargo rustc --release --features ${{ matrix.module }} --lib --crate-type staticlib -- --print native-static-libs 2>&1 | grep -o 'native-static-libs: .*' | sed 's/native-static-libs: //' | tail -1)
+            echo "native: $libs"
+            echo "RUST_NATIVE_LIBS=$libs" >> $GITHUB_ENV
           fi
       - name: AAX plug-in
         run: |
-          cmake -S aax -B build -DWBS_NAME="$NAME" -DWBS_BUNDLE_ID=ca.ward-beck.aax.${{ matrix.module }} -DRUST_LIB="$RUST_LIB" -DCMAKE_BUILD_TYPE=Release
+          cmake -S aax -B build -DWBS_NAME="$NAME" -DWBS_BUNDLE_ID=ca.ward-beck.aax.${{ matrix.module }} -DRUST_LIB="$RUST_LIB" -DRUST_NATIVE_LIBS="$RUST_NATIVE_LIBS" -DCMAKE_BUILD_TYPE=Release
           cmake --build build --config Release
           ls -R build | grep -i aaxplugin | head
       - name: Zip

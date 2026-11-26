@@ -49,8 +49,10 @@ if(APPLE)
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
   target_link_libraries(wbs_aax_plugin PRIVATE "-framework CoreFoundation" "-framework Foundation" "-framework AppKit"
     "-framework CoreGraphics" "-framework QuartzCore" "-framework OpenGL" "-framework Security" "-framework IOKit" objc)
+  file(WRITE "${CMAKE_BINARY_DIR}/PkgInfo" "TDMwPTul")
   add_custom_command(TARGET wbs_aax_plugin POST_BUILD
-    COMMAND /bin/sh -c "printf 'TDMwPTul' > \"$<TARGET_BUNDLE_CONTENT_DIR:wbs_aax_plugin>/PkgInfo\"")
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_BINARY_DIR}/PkgInfo" "$<TARGET_BUNDLE_CONTENT_DIR:wbs_aax_plugin>/PkgInfo"
+    VERBATIM)
 else()
   # Windows: <name>.aaxplugin/Contents/x64/<name>.aaxplugin (the DLL)
   target_compile_definitions(wbs_aax_plugin PRIVATE WIN32 _WINDOWS _CRT_SECURE_NO_DEPRECATE _SCL_SECURE_NO_DEPRECATE AAX_PLUGIN_BUILD)
@@ -59,5 +61,5 @@ else()
     LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/${WBS_NAME}.aaxplugin/Contents/x64"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${WBS_NAME}.aaxplugin/Contents/x64"
     MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-  target_link_libraries(wbs_aax_plugin PRIVATE ws2_32 userenv bcrypt ntdll advapi32 user32 gdi32 opengl32 ole32 shell32 uuid comctl32 dwmapi)
+  target_link_libraries(wbs_aax_plugin PRIVATE ws2_32 userenv bcrypt ntdll advapi32 user32 gdi32 opengl32 ole32 shell32 uuid comctl32 dwmapi synchronization)
 endif()
