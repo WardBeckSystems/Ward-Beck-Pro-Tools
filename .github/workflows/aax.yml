@@ -79,8 +79,15 @@ jobs:
             --signid "$PACE_SIGNID" --in "$b" --out "$b"
       - name: Zip
         run: |
-          cd build
-          if [ "$RUNNER_OS" = Windows ]; then 7z a -tzip "../$ZIP" "$NAME.aaxplugin" >/dev/null; else ditto -c -k --keepParent "$NAME.aaxplugin" "../$ZIP"; fi
+          # the uninstaller for this OS (Plugin-Core uninstall/), filled in for this module
+          raw=https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Plugin-Core/main/uninstall
+          mkdir -p build/pkg
+          if [ "$RUNNER_OS" = Windows ]; then for f in uninstall.ps1 uninstall.cmd; do curl -fsSL "$raw/$f" -o "build/pkg/$f"; done
+          else curl -fsSL "$raw/uninstall.sh" -o build/pkg/uninstall.command; fi
+          for f in build/pkg/*; do sed -i.bak "s/@CRATE@/wbs-${{ matrix.module }}/g; s/@NAME@/$NAME/g" "$f"; rm -f "$f.bak"; chmod +x "$f"; done
+          cp -R "build/$NAME.aaxplugin" build/pkg/
+          cd build/pkg
+          if [ "$RUNNER_OS" = Windows ]; then 7z a -tzip "../../$ZIP" . >/dev/null; else zip -qry "../../$ZIP" .; fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ZIP }}
