@@ -95,8 +95,11 @@ jobs:
           else curl -fsSL "$raw/uninstall.sh" -o build/pkg/uninstall.command; fi
           for f in build/pkg/*; do sed -i.bak "s/@CRATE@/wbs-${{ matrix.module }}/g; s/@NAME@/$NAME/g" "$f"; rm -f "$f.bak"; chmod +x "$f"; done
           cp -R "build/$NAME.aaxplugin" build/pkg/
-          cd build/pkg
-          if [ "$RUNNER_OS" = Windows ]; then 7z a -tzip "../../$ZIP" . >/dev/null; else zip -qry "../../$ZIP" .; fi
+          out="$GITHUB_WORKSPACE/$ZIP"
+          if [ "$RUNNER_OS" = Windows ]; then (cd build/pkg && 7z a -tzip "$out" . >/dev/null)
+          else ditto -c -k --sequesterRsrc build/pkg "$out"; fi
+          ls -l "$out" && unzip -l "$out" | tail -n +1 | head -20
+          test -s "$out"   # no zip, no release: say so here, not as a missing asset later
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ZIP }}
