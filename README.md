@@ -1,15 +1,20 @@
-# Ward-Beck Pro Tools (private)
+# Ward-Beck Pro Tools
 
-The Ward-Beck module plugins for Pro Tools, and the Avid SDKs they build against. **Private**: the SDKs are
-Avid's (AAX SDK licence, Pro Tools 9 plug-in SDK licence) and are not redistributed. Never add this repository
-as a submodule of a public repository.
+The Ward-Beck module plugins for Pro Tools: free, nothing locked (no licence key, no iLok, no activation; PACE signs
+only). This repository is the Ward-Beck code. The Avid SDKs it builds against are **not here**: they are Avid's (AAX SDK
+licence, Pro Tools 9 plug-in SDK licence) and are not redistributed. They live in the private
+WardBeckSystems/Ward-Beck-Pro-Tools-SDK, which CI checks out with a read-only deploy key (secret `PRO_TOOLS_SDK_KEY`).
+To build locally, get the SDKs from developer.avid.com (your Avid account → My Toolkits and Downloads) and put them
+beside `aax/` (both folders are ignored here):
 
-Checked out at `Ward-Beck-Plugin-Core/Pro Tools/` (ignored by Plugin-Core).
-
-| Folder | What | Pro Tools |
+| Folder (not in git) | What | Pro Tools |
 |---|---|---|
 | `aax-sdk-2-8-0/` | AAX SDK 2.8.0: AAX Native, AAX DSP (HDX, TI C6727) | 11 and later |
 | `PT_90_PlugInSDK/` | Pro Tools 9 plug-in SDK: TDM (HD / HD Accel, Motorola 56k DSP) and RTAS | 9 and 10 (legacy users) |
+
+Checked out at `Ward-Beck-Plugin-Core/Pro Tools/` (ignored by Plugin-Core). Downloads: every plug-in for macOS and
+Windows, AAX included, in one zip per OS:
+https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/releases/tag/plugins
 
 Formats to build for each module plugin (the DSP is the module crate's `dsp`, the same as the VST3 / CLAP):
 AAX Native, AAX DSP, TDM and RTAS. Pro Tools runs on macOS and Windows only, so these build on those hosts.
@@ -23,7 +28,7 @@ Every module as an AAX Native plug-in, from one wrapper:
 | `aax/rust/` | the module's DSP and parameters behind a C ABI (`--features m464` …): the module plugin crate's own `dsp`, nih-plug parameters (names, steps, value text) and `settings_from()` |
 | `aax/src/WbsAAX.cpp` | the AAX side, the same for every module: `AAX_CMonolithicParameters`, mono and stereo, master bypass, every parameter published normalised with the module's own text |
 | `aax/CMakeLists.txt` | builds the `.aaxplugin` bundle (macOS universal, Windows x64) with the SDK's AAX library |
-| `.github/workflows/aax.yml` | builds all modules on macOS and Windows; tag `aax-v<version>` → private release. Run by hand with `modules: ["m464"]` to build one. |
+| `.github/workflows/aax.yml` | builds all modules on macOS and Windows; tag `aax-v<version>` → release. Run by hand with `modules: ["m464"]` to build one. |
 
 **Free, nothing locked.** The plug-ins are free (`LICENSE-PLUGINS.txt` in Plugin-Core) and carry no copy protection.
 Pro Tools only loads AAX plug-ins that are digitally signed, so the release build signs them with PACE wraptool using

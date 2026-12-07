@@ -1,0 +1,5 @@
+# the Avid SDKs: Avid's, never in this public repo (CI: Ward-Beck-Pro-Tools-SDK)
+aax-sdk-*/
+PT_90_PlugInSDK/
+_sdk/
+pace/

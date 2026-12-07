@@ -34,6 +34,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      # the Avid SDKs (not redistributable, so not in this public repo): the private SDK store, read-only deploy key
+      - uses: actions/checkout@v4
+        with:
+          repository: WardBeckSystems/Ward-Beck-Pro-Tools-SDK
+          ssh-key: ${{ secrets.PRO_TOOLS_SDK_KEY }}
+          path: _sdk
+          sparse-checkout: aax-sdk-2-8-0
+      - name: The AAX SDK beside aax/
+        run: mv _sdk/aax-sdk-2-8-0 aax-sdk-2-8-0 && rm -rf _sdk
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
