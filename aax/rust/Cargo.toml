@@ -4,7 +4,7 @@
 #   cargo build --release --features m464
 [package]
 name = "wbs-aax"
-version = "26.12.7"
+version = "26.12.12"
 edition = "2021"
 license = "LicenseRef-Ward-Beck"
 publish = false
