@@ -98,7 +98,7 @@ jobs:
           out="$GITHUB_WORKSPACE/$ZIP"
           if [ "$RUNNER_OS" = Windows ]; then (cd build/pkg && 7z a -tzip "$out" . >/dev/null)
           else ditto -c -k --sequesterRsrc build/pkg "$out"; fi
-          ls -l "$out" && unzip -l "$out" | tail -n +1 | head -20
+          ls -l "$out" && { python3 -m zipfile -l "$out" 2>/dev/null || python -m zipfile -l "$out"; } | head -20  # no unzip in Git Bash on the Windows runner (aax-v26.12.18 failed)
           test -s "$out"   # no zip, no release: say so here, not as a missing asset later
       - uses: actions/upload-artifact@v4
         with:
