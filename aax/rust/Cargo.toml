@@ -25,6 +25,8 @@ m467 = ["dep:wbs-m467"]
 
 [dependencies]
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git" }
+# the check-in with the Audio Tap (check_in.rs); every module crate takes it already
+wbs-panel = { git = "https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core" }
 wbs-m404 = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M404", optional = true }
 wbs-m462 = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M462", optional = true }
 wbs-m462a = { git = "https://github.com/WardBeckSystems/MODULES.FILTERS.M462A", optional = true }
